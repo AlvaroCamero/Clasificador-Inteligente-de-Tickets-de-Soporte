@@ -47,3 +47,8 @@ docker run -d --name mi-servidor-ia -p 8000:8000 -e GEMINI_API_KEY="SU_API_KEY_A
 - **Estado del servidor:** `GET http://localhost:8000/health`
 - **Clasificar reporte:** `POST http://localhost:8000/reportar-falla`
 - **Consultar historial:** `GET http://localhost:8000/historial`
+
+### Opción rápida (sin crear archivo `.env`)
+```bash
+docker build -t clasificador-tickets .
+docker run -d --name mi-servidor-ia -p 8000:8000 -e GEMINI_API_KEY=tu_clave_aqui clasificador-tickets
