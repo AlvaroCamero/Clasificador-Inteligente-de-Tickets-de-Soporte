@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Tickets - Edificio Residencial</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --critica: #ef4444;
+            --alta: #f97316;
+            --media: #eab308;
+            --baja: #22c55e;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+        .container { max-width: 900px; width: 100%; display: grid; gap: 1.5rem; }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border); padding-bottom: 1rem;
+        }
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header span { color: var(--muted); font-size: 0.9rem; }
+        .grid-main { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 768px) { .grid-main { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.5rem;
+        }
+        .card h2 { margin-top: 0; font-size: 1.15rem; margin-bottom: 1rem; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; }
+        select, input, textarea {
+            width: 100%; padding: 0.65rem; border-radius: 8px;
+            border: 1px solid var(--border); background: #0f172a;
+            color: var(--text); font-size: 0.95rem;
+        }
+        textarea { resize: vertical; min-height: 95px; margin-bottom: 1rem; }
+        button {
+            width: 100%; padding: 0.8rem; border: none; border-radius: 8px;
+            background: var(--primary); color: white; font-weight: 600;
+            font-size: 1rem; cursor: pointer; transition: 0.2s;
+        }
+        button:hover { background: var(--primary-hover); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .badge {
+            display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px;
+            font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+        }
+        .Crítica { background: rgba(239, 68, 68, 0.2); color: var(--critica); border: 1px solid var(--critica); }
+        .Alta { background: rgba(249, 115, 22, 0.2); color: var(--alta); border: 1px solid var(--alta); }
+        .Media { background: rgba(234, 179, 8, 0.2); color: var(--media); border: 1px solid var(--media); }
+        .Baja { background: rgba(34, 197, 94, 0.2); color: var(--baja); border: 1px solid var(--baja); }
+        .resultado-box { display: none; flex-direction: column; gap: 0.8rem; }
+        .campo-res { background: #0f172a; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); }
+        .campo-res strong { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+        .error-msg {
+            display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--critica);
+            color: #fca5a5; padding: 0.85rem; border-radius: 8px; margin-top: 1rem; font-size: 0.9rem;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Clasificador Inteligente de Tickets</h1>
+            <span>Sistema de Despacho Residencial impulsado por Gemini AI</span>
+        </div>
+        <a href="/docs" style="color: #60a5fa; text-decoration: none; font-size: 0.85rem;">API Docs &rarr;</a>
+    </header>
+
+    <div class="grid-main">
+        <!-- Formulario -->
+        <div class="card">
+            <h2>Reportar nueva falla</h2>
+            <form id="ticketForm">
+                <div class="form-row">
+                    <div>
+                        <label for="piso">Piso</label>
+                        <select id="piso" required>
+                            <option value="A">Piso A</option>
+                            <option value="B">Piso B</option>
+                            <option value="C">Piso C</option>
+                            <option value="D">Piso D</option>
+                            <option value="E">Piso E</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="apartamento">Apartamento</label>
+                        <select id="apartamento" required>
+                            <option value="1">Apto 1</option>
+                            <option value="2">Apto 2</option>
+                            <option value="3">Apto 3</option>
+                            <option value="4">Apto 4</option>
+                            <option value="5">Apto 5</option>
+                            <option value="6">Apto 6</option>
+                            <option value="7">Apto 7</option>
+                            <option value="8">Apto 8</option>
+                            <option value="9">Apto 9</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label for="falla">Categoría preliminar</label>
+                    <select id="falla" required>
+                        <option value="Plomería">Plomería</option>
+                        <option value="Electricidad">Electricidad</option>
+                        <option value="Infraestructura">Infraestructura</option>
+                        <option value="Administración">Administración</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="descripcion">Descripción del problema (mín. 10 caracteres)</label>
+                    <textarea id="descripcion" placeholder="Describe qué ocurre con el mayor detalle posible..." required></textarea>
+                </div>
+
+                <button type="submit" id="btnEnviar">Analizar y Clasificar con IA</button>
+                <div class="error-msg" id="errorBox"></div>
+            </form>
+        </div>
+
+        <!-- Resultado de Gemini -->
+        <div class="card">
+            <h2>Diagnóstico del Sistema</h2>
+            <p id="placeholderText" style="color: var(--muted); font-size: 0.92rem;">
+                Envía un reporte en el formulario para que Gemini analice la falla, asigne prioridad y determine el equipo técnico.
+            </p>
+            <div class="resultado-box" id="resultadoBox">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="resId" style="font-family: monospace; color: var(--muted);"></span>
+                    <span id="resPrioridad" class="badge"></span>
+                </div>
+                <div class="campo-res">
+                    <strong>Categoría Oficial / Área Asignada</strong>
+                    <span id="resArea"></span>
+                </div>
+                <div class="campo-res">
+                    <strong>Resumen Técnico</strong>
+                    <span id="resResumen"></span>
+                </div>
+                <div class="campo-res">
+                    <strong>Acción Inmediata Recomendada</strong>
+                    <span id="resAccion"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+        <h2>Historial Reciente de Tickets (<span id="totalTickets">0</span>)</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ubicación</th>
+                        <th>Categoría IA</th>
+                        <th>Prioridad</th>
+                        <th>Resumen</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaHistorial"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function cargarHistorial() {
+        const res = await fetch('/historial');
+        const data = await res.json();
+        document.getElementById('totalTickets').textContent = data.total_tickets;
+        const tbody = document.getElementById('tablaHistorial');
+        tbody.innerHTML = '';
+        data.tickets.slice().reverse().forEach(t => {
+            const ia = t.clasificacion_ia;
+            tbody.innerHTML += `
+                <tr>
+                    <td style="font-family: monospace; font-size: 0.8rem;">${t.id_ticket}</td>
+                    <td>${t.ubicacion}</td>
+                    <td>${ia.categoria_oficial}</td>
+                    <td><span class="badge ${ia.prioridad}">${ia.prioridad}</span></td>
+                    <td>${ia.resumen_tecnico}</td>
+                </tr>
+            `;
+        });
+    }
+
+    document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnEnviar');
+        const errorBox = document.getElementById('errorBox');
+        errorBox.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = 'Analizando con Gemini...';
+
+        const payload = {
+            piso: document.getElementById('piso').value,
+            apartamento: parseInt(document.getElementById('apartamento').value),
+            falla: document.getElementById('falla').value,
+            descripcion: document.getElementById('descripcion').value
+        };
+
+        try {
+            const response = await fetch('/reportar-falla', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                errorBox.textContent = data.mensaje || data.detail || 'Error al procesar el ticket.';
+                errorBox.style.display = 'block';
+            } else {
+                const t = data.ticket;
+                const ia = t.clasificacion_ia;
+                document.getElementById('placeholderText').style.display = 'none';
+                document.getElementById('resultadoBox').style.display = 'flex';
+                document.getElementById('resId').textContent = `${t.id_ticket} (${t.ubicacion})`;
+                
+                const badge = document.getElementById('resPrioridad');
+                badge.textContent = ia.prioridad;
+                badge.className = `badge ${ia.prioridad}`;
+
+                document.getElementById('resArea').textContent = `${ia.categoria_oficial} → ${ia.area_asignada}`;
+                document.getElementById('resResumen').textContent = ia.resumen_tecnico;
+                document.getElementById('resAccion').textContent = ia.accion_inmediata;
+                document.getElementById('descripcion').value = '';
+                await cargarHistorial();
+            }
+        } catch (err) {
+            errorBox.textContent = 'No se pudo conectar con el servidor.';
+            errorBox.style.display = 'block';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Analizar y Clasificar con IA';
+        }
+    });
+
+    cargarHistorial();
+</script>
+</body>
+</html>
